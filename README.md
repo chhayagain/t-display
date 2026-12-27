@@ -106,27 +106,25 @@ The tests use Node's built-in runner and never contact the real services.
 
 ## Put it online
 
-It runs anywhere that runs Node behind https.
-
-**On your own Ubuntu 24.04 server**, such as a small Azure or AWS virtual machine, with its web address
-already pointing at it:
+The live version runs on a small Azure virtual machine. The same script works on any fresh Ubuntu 24.04
+server, once its web address points to it and ports 80 and 443 are open:
 
 ```sh
 git clone https://github.com/chhayagain/t-display.git
 sudo bash t-display/deploy/setup.sh your-site-address
 ```
 
-This installs everything, asks for your settings, and turns on https, a firewall and automatic security
-updates. To update the app later, run `sudo bash /opt/t-display/deploy/update.sh`.
+It asks for your settings, then sets up:
 
-**On Heroku:**
+- **https**, with a certificate that renews itself, through [Caddy](https://caddyserver.com)
+- **A firewall**, with the app itself reachable only through https
+- **Automatic security updates** for Ubuntu, Node and Caddy
+- **A locked-down service** that restarts by itself and can't change its own code
 
-1. Create an app: `heroku create`
-2. In the dashboard, under **Settings > Config Vars**, add `INVITE_CODE`, `MBTA_API_KEY` and `CONTACT`.
-3. Deploy: `git push heroku main`
+To update the app later, run `sudo bash /opt/t-display/deploy/update.sh`.
 
-When hosted, it only works over https and won't start without an invite code. The cache and request limits
-live in memory, so run a single instance.
+When hosted, it won't start without an invite code. The cache and request limits live in memory, so run a
+single copy.
 
 It's meant for a small group. The trip planner is a free community service, so the app stops at 700 trip
 searches a day.
