@@ -1,0 +1,2 @@
+# Linux servers need these line endings, even when the files are edited on Windows.
+* text=auto eol=lf

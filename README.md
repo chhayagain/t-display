@@ -5,6 +5,12 @@ A Boston departure screen that tells you **when to leave**, not just when the tr
 Enter your address once. It finds the stations you can walk to and turns live MBTA predictions into
 "Leave in 4 min". It works on a phone, a laptop, or a screen on the wall by your door.
 
+![The app on a wall screen: Park Street and Back Bay side by side, with when to leave for each train](docs/wall-screen.png)
+
+<img src="docs/phone.png" width="300" alt="The same departures on a phone">
+
+*Shown with sample data.*
+
 > An independent personal project. Not affiliated with or endorsed by the MBTA or MassDOT.
 
 ## What it does
@@ -100,7 +106,20 @@ The tests use Node's built-in runner and never contact the real services.
 
 ## Put it online
 
-It runs anywhere that runs Node behind https. For Heroku:
+It runs anywhere that runs Node behind https.
+
+**On your own Ubuntu 24.04 server**, such as a small Azure or AWS virtual machine, with its web address
+already pointing at it:
+
+```sh
+git clone https://github.com/chhayagain/t-display.git
+sudo bash t-display/deploy/setup.sh your-site-address
+```
+
+This installs everything, asks for your settings, and turns on https, a firewall and automatic security
+updates. To update the app later, run `sudo bash /opt/t-display/deploy/update.sh`.
+
+**On Heroku:**
 
 1. Create an app: `heroku create`
 2. In the dashboard, under **Settings > Config Vars**, add `INVITE_CODE`, `MBTA_API_KEY` and `CONTACT`.

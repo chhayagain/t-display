@@ -26,7 +26,8 @@ const PORT = Number(process.env.PORT) || 3000;
 const ON_WIFI = process.argv.includes('--wifi');
 // True on Heroku and most other hosts. Turns on https-only and requires an invite code.
 const HOSTED = process.env.NODE_ENV === 'production' || Boolean(process.env.DYNO);
-const HOST = HOSTED || ON_WIFI ? '0.0.0.0' : '127.0.0.1';
+// On your own server, LISTEN_ON=127.0.0.1 makes sure visitors can only come in through https.
+const HOST = process.env.LISTEN_ON || (HOSTED || ON_WIFI ? '0.0.0.0' : '127.0.0.1');
 
 const FILE_TYPES = {
   '.html': 'text/html; charset=utf-8',
