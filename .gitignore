@@ -1,0 +1,6 @@
+# Private settings, including copies like .env.local
+.env
+.env.*
+!.env.example
+
+node_modules/

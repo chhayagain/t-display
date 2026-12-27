@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14181b">
+  <title>Next train</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/js/login.js"></script>
+</head>
+<body>
+  <main class="setup">
+    <img class="skyline" src="/logos/boston.svg" alt="">
+    <div class="brand">
+      <img class="logo" src="/icon.svg" alt="">
+      <h1>Next train</h1>
+    </div>
+    <form id="login" class="search login">
+      <label for="code">Invite code</label>
+      <input id="code" type="text" required maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus>
+      <p id="login-status" class="search-status" role="alert"></p>
+      <button class="primary" type="submit">Continue</button>
+      <p class="hint">You only need to enter this once on this device.</p>
+    </form>
+  </main>
+  <noscript>This page needs JavaScript.</noscript>
+</body>
+</html>

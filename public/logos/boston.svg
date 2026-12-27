@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 168">
+  <defs>
+    <!-- One Red Line car, 100 wide. The dark outline separates it from the buildings. -->
+    <g id="car">
+      <rect x="0" y="0" width="98" height="31" rx="4" fill="#DA291C" stroke="#14181b" stroke-width="4" paint-order="stroke"/>
+      <path d="M0 22h98v3H0z" fill="#fff"/>
+      <path d="M8 6h13v10H8zM42 6h14v10H42zM77 6h13v10H77z" fill="#14181b"/>
+      <!-- Doors -->
+      <path d="M26 5h11v24H26zM61 5h11v24H61z" fill="#f3d9d6"/>
+      <path d="M31 5h1v24h-1zM66 5h1v24h-1z" fill="#14181b"/>
+      <g fill="#6d7f8a">
+        <circle cx="16" cy="34" r="4"/><circle cx="27" cy="34" r="4"/>
+        <circle cx="71" cy="34" r="4"/><circle cx="82" cy="34" r="4"/>
+      </g>
+    </g>
+  </defs>
+
+  <g fill="#9db2bf">
+    <!-- Prudential Tower -->
+    <path d="M40 140V46h4v-6h30v6h4v94z"/>
+    <path d="M58 40V14h2v26z"/>
+    <!-- 111 Huntington, with its crown -->
+    <path d="M90 140V62q14-18 28 0v78z"/>
+    <!-- Hancock Tower -->
+    <path d="M136 140V24l34 7v109z"/>
+    <!-- Old Hancock, with its weather beacon -->
+    <path d="M182 140V80h8V68l14-16 14 16v12h8v60z"/>
+    <path d="M203 52V34h2v18z"/>
+    <!-- Low blocks -->
+    <path d="M234 140V98h26v42zM268 140V86h20v54z"/>
+    <!-- State House dome -->
+    <path d="M298 140v-30h22v-8q0-20 20-22 20 2 20 22v8h22v30z"/>
+    <path d="M337 81v-9h6v9zM339 72V62h2v10z"/>
+    <!-- Custom House Tower -->
+    <path d="M396 140V58h4V48h4l12-26 12 26h4v10h4v82z"/>
+    <path d="M415 24V10h2v14z"/>
+    <!-- Bridge deck -->
+    <path d="M448 118h192v5H448z"/>
+    <!-- Zakim Bridge towers -->
+    <path d="M506 140l9-58V36l3-10 3 10v46l9 58h-6l-6-46-6 46z"/>
+    <path d="M582 140l9-58V36l3-10 3 10v46l9 58h-6l-6-46-6 46z"/>
+    <!-- Ground -->
+    <path d="M0 140h640v3H0z"/>
+  </g>
+  <!-- Zakim Bridge cables -->
+  <path fill="none" stroke="#9db2bf" stroke-width="1.2" d="
+    M518 40L452 118M518 50L464 118M518 60L476 118M518 70L488 118M518 80L500 118
+    M518 40L556 118M518 54L548 118M518 68L540 118M518 82L532 118
+    M594 40L556 118M594 54L564 118M594 68L572 118M594 82L580 118
+    M594 40L638 118M594 50L630 118M594 60L622 118M594 70L614 118M594 80L606 118"/>
+
+  <!-- Track -->
+  <path d="M0 164h640v2H0z" fill="#6d7f8a"/>
+  <!-- Train, heading right -->
+  <use href="#car" x="112" y="126"/>
+  <use href="#car" x="212" y="126"/>
+  <use href="#car" x="312" y="126"/>
+  <!-- Headlight and its beam -->
+  <path d="M411 145l46-7v20l-46-7z" fill="#ffd34d" opacity=".35"/>
+  <circle cx="407" cy="148" r="2.5" fill="#ffd34d"/>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "name": "t-display",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A glanceable Boston T departure screen with weather and trip suggestions",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": "26.x" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "wifi": "node --env-file-if-exists=.env server.js --wifi",
+    "test": "node --test"
+  }
+}

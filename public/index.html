@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14181b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Next train</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <main id="setup" class="setup" hidden></main>
+
+  <div id="screen" class="screen" hidden>
+    <header class="top">
+      <div class="brand">
+        <img class="logo" src="/icon.svg" alt="">
+        <div>
+          <div id="clock" class="clock"></div>
+          <div id="date" class="date"></div>
+        </div>
+      </div>
+      <div id="places" class="switcher" role="group" aria-label="Place on screen"></div>
+      <div id="weather" class="weather" aria-live="off"></div>
+    </header>
+
+    <nav class="tools" aria-label="Trip and settings">
+      <div id="trip-search" class="trip-search"></div>
+      <div id="favorites" class="favorites"></div>
+      <div class="tool-buttons">
+        <button id="pause" class="quiet" type="button" hidden>Pause</button>
+        <button id="next" class="quiet" type="button" hidden>Next</button>
+        <button id="fullscreen" class="quiet" type="button">Full screen</button>
+        <button id="settings" class="quiet" type="button">Settings</button>
+        <span class="updated on-phone"></span>
+      </div>
+    </nav>
+
+    <main id="content" class="content"></main>
+
+    <div id="bikes" class="bikes" hidden></div>
+
+    <img class="skyline-back" src="/logos/boston.svg" alt="">
+
+    <footer class="foot">
+      <div id="alerts" class="alerts" role="status"></div>
+      <div class="credits">
+        <span class="updated on-wide"></span>
+        <span>Data: MassDOT/MBTA,
+          <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a>,
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>
+          (<a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">fix the map</a>),
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span>
+      </div>
+    </footer>
+  </div>
+
+  <noscript>This page needs JavaScript to show live departures.</noscript>
+</body>
+</html>
