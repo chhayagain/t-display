@@ -8,7 +8,7 @@ globalThis.localStorage = {
   removeItem: (key) => { delete stored[key]; },
 };
 const { approximate, load, save, scheduledPlace } = await import('../public/js/store.js');
-const { emptyMessage, freshness, groupRows, whenToGo } = await import('../public/js/board.js');
+const { crowdingText, emptyMessage, freshness, groupRows, whenToGo } = await import('../public/js/board.js');
 const { rideBeatsWalk } = await import('../public/js/trip.js');
 
 const KEY = 't-display';
@@ -98,6 +98,14 @@ test('freshness is honest about old data and lost connections', () => {
   assert.deepEqual(freshness(17_000, false), { text: 'Updated 15 sec ago', stale: false });
   assert.deepEqual(freshness(130_000, false), { text: 'Updated 2 min ago', stale: true });
   assert.deepEqual(freshness(30_000, true), { text: 'Reconnecting. Updated 30 sec ago', stale: true });
+});
+
+test('crowding shows only for trains arriving soon', () => {
+  const train = (minutes, crowding) => ({ crowding, time: new Date(Date.now() + minutes * 60_000 + 5000).toISOString() });
+  assert.equal(crowdingText(train(8, { level: 1, roomAt: null })), 'Many seats');
+  assert.equal(crowdingText(train(8, { level: 3, roomAt: 'back' })), 'Standing room, try the back');
+  assert.equal(crowdingText(train(45, { level: 1, roomAt: null })), '');
+  assert.equal(crowdingText(train(8, null)), '');
 });
 
 test('each row says when to leave, not just when the train goes', () => {

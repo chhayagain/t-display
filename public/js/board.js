@@ -39,6 +39,18 @@ export function groupRows(departures, lines) {
     order.indexOf(a.line) - order.indexOf(b.line) || a.headsign.localeCompare(b.headsign));
 }
 
+const CROWDING = { 1: 'Many seats', 2: 'Few seats', 3: 'Standing room', 4: 'Full' };
+const CROWDING_LIMIT = 20; // Minutes. It's how full the train is now, which says little about later.
+
+export function crowdingText({ crowding, time }) {
+  if (!crowding || minutesUntil(time) > CROWDING_LIMIT) return '';
+  return CROWDING[crowding.level] + (crowding.roomAt ? `, try the ${crowding.roomAt}` : '');
+}
+
+// Four small bars, filled up to how full the train is. The words beside them say the same.
+const crowdingBars = (level) => h('span', { class: 'bars', 'aria-hidden': 'true' },
+  [1, 2, 3, 4].map((bar) => h('span', { class: bar <= level ? 'on' : '' })));
+
 function renderRow(row, walk, lineById) {
   const line = lineById.get(row.line);
   const what = line.bus ? 'Bus' : 'Train';
@@ -63,7 +75,8 @@ function renderRow(row, walk, lineById) {
       h('div', { class: 'headsign' }, row.headsign),
       h('div', { class: 'trains' }, `${what} ${train.waiting ? 'was due ' : ''}${trainTime(train.time)}`,
         later.map((next, i) => h('span', { class: `later-${i + 1}` }, `${i ? ', ' : ', then '}${trainTime(next.time)}`))),
-      details && h('div', { class: 'trains' }, details)),
+      details && h('div', { class: 'trains' }, details),
+      crowdingText(train) && h('div', { class: 'trains crowding' }, crowdingBars(train.crowding.level), crowdingText(train))),
     h('div', { class: 'go' },
       go.label && h('div', { class: 'go-label' }, go.label),
       h('div', { class: 'go-big' }, go.big)));

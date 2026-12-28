@@ -7,7 +7,7 @@ import { test } from 'node:test';
 process.env.CONTACT = 'owner@example.com';
 process.env.MBTA_API_KEY = '';
 const { cached, withBackup } = await import('../lib/http.js');
-const { findNearbyBuses, getBoard, mergeDepartures, serviceTime } = await import('../lib/mbta.js');
+const { crowding, findNearbyBuses, getBoard, mergeDepartures, serviceTime } = await import('../lib/mbta.js');
 const { describeLocation, searchPlaces } = await import('../lib/places.js');
 const { planTrip } = await import('../lib/trips.js');
 const { walkingTip } = await import('../lib/weather.js');
@@ -107,6 +107,26 @@ test('bus stops say where their buses go, and leave out stops where buses only e
   });
   const found = await findNearbyBuses({ lat: 42.33, lon: -71.05 });
   assert.deepEqual(found.map((s) => [s.id, s.toward, s.lines, s.walkMinutes]), [['1', 'City Point', ['10'], 1]]);
+});
+
+// ---- Crowding ----
+
+test('crowding is reported only when it is known, recent and about this trip', () => {
+  const vehicle = (cars, more = {}) => ({
+    attributes: { updated_at: inMinutes(0), occupancy_status: null, carriages: cars.map((c) => ({ occupancy_status: { 1: 'MANY_SEATS_AVAILABLE', 2: 'FEW_SEATS_AVAILABLE', 3: 'STANDING_ROOM_ONLY', 4: 'FULL', 0: 'NO_DATA_AVAILABLE' }[c] })), ...more },
+    relationships: { trip: link('trip', 't') },
+  });
+  const read = (cars, more) => crowding(vehicle(cars, more), 't');
+  assert.deepEqual(read([], { occupancy_status: 'FULL' }), { level: 4, roomAt: null }, 'a bus');
+  assert.deepEqual(read([1, 1, 1, 1, 1, 1]), { level: 1, roomAt: null }, 'no end is worth pointing to when it is empty');
+  assert.deepEqual(read([1, 2, 1, 3, 3, 3]), { level: 2, roomAt: 'front' });
+  assert.deepEqual(read([4, 3, 3, 2, 2, 1]), { level: 3, roomAt: 'back' });
+  assert.deepEqual(read([2, 2, 3, 2, 3, 2]), { level: 2, roomAt: null }, 'about the same at both ends');
+  assert.deepEqual(read([3, 3, 3, 0, 1, 1]), { level: 2, roomAt: null }, 'never guesses an end with a car missing');
+  assert.equal(read([1, 1, 0, 0, 0, 0]), null, 'most cars unknown');
+  assert.equal(read([1, 1], { updated_at: inMinutes(-9) }), null, 'too old');
+  assert.equal(crowding(vehicle([1, 1]), 'another trip'), null);
+  assert.equal(crowding(undefined, 't'), null);
 });
 
 // ---- Addresses ----

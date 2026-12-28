@@ -19,6 +19,7 @@ Enter your address once. It finds the stations you can walk to and turns live MB
 - **Home and Work**, each with its own stations, and one-tap trips between them
 - **Where to?** suggests door-to-door trips by subway, bus, commuter rail or ferry
 - **Weather for walkers**: the feels-like temperature, plus tips like "Umbrella: rain around 6 PM"
+- **How full it is** right now, for buses, the Orange Line and newer Red Line trains
 - **Service alerts** for the lines on your screen, plus tracks and boarding status for commuter rail
 - **Optional extras**: nearby Bluebikes, elevator outages, and switching between Home and Work by time of day
 - **Wall-screen friendly**: anything that doesn't fit takes turns, with a pause button

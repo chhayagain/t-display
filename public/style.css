@@ -210,6 +210,14 @@ html { scroll-padding-bottom: 110px; }
 .row-where { min-width: 0; }
 .headsign { font-size: 1.125rem; overflow-wrap: anywhere; }
 .trains { color: var(--soft); }
+.crowding { display: flex; align-items: center; gap: 7px; }
+.bars { display: inline-flex; flex: none; align-items: flex-end; gap: 2px; }
+.bars span { width: 4px; background: var(--rule); border-radius: 1px; }
+.bars span:nth-child(1) { height: 5px; }
+.bars span:nth-child(2) { height: 8px; }
+.bars span:nth-child(3) { height: 11px; }
+.bars span:nth-child(4) { height: 14px; }
+.bars .on { background: var(--ink); }
 .go { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .go-label { color: var(--soft); font-size: .9375rem; line-height: 1.1; }
 .go-big { font-size: 1.75rem; font-weight: 700; line-height: 1.15; }
