@@ -8,7 +8,8 @@ const COUNTDOWN_LIMIT = 60; // Past an hour, "5:45 PM" is easier to use than "97
 
 // The big text in each row: when to walk out the door. If we don't know how far the walk is,
 // it's when the train leaves instead.
-export function whenToGo(time, walk, what = 'Train') {
+// When you're already on your way to the station (arriving), it's how long you'll wait there.
+export function whenToGo(time, walk, what = 'Train', arriving = false) {
   const minutes = minutesUntil(time);
   const countdown = (what, left, at) => (left <= COUNTDOWN_LIMIT
     ? { label: `${what} in`, big: `${left} min` }
@@ -17,6 +18,10 @@ export function whenToGo(time, walk, what = 'Train') {
   if (!walk) return minutes < 1 ? { label: what, big: 'Now', state: 'now' } : countdown(what, minutes, time);
   const spare = minutes - walk;
   if (spare < 0) return { label: '', big: 'Too late', state: 'missed' };
+  if (arriving) {
+    if (spare < 1) return { label: '', big: 'Just in time', state: 'now' };
+    return spare <= COUNTDOWN_LIMIT ? { label: 'Wait', big: `${spare} min` } : { label: `${what} at`, big: clockTime(time) };
+  }
   if (spare < 1) return { label: '', big: 'Leave now', state: 'now' };
   return countdown('Leave', spare, new Date(time) - walk * 60_000);
 }
@@ -51,7 +56,7 @@ export function crowdingText({ crowding, time }) {
 const crowdingBars = (level) => h('span', { class: 'bars', 'aria-hidden': 'true' },
   [1, 2, 3, 4].map((bar) => h('span', { class: bar <= level ? 'on' : '' })));
 
-function renderRow(row, walk, lineById) {
+function renderRow(row, { walkMinutes: walk, arriving }, lineById) {
   const line = lineById.get(row.line);
   const what = line.bus ? 'Bus' : 'Train';
 
@@ -60,7 +65,7 @@ function renderRow(row, walk, lineById) {
   const main = reachable === -1 ? 0 : reachable;
   const train = row.trains[main];
   const later = row.trains.slice(main + 1, main + 3);
-  const go = train.waiting ? { label: '', big: 'Delayed', state: 'waiting' } : whenToGo(train.time, walk, what);
+  const go = train.waiting ? { label: '', big: 'Delayed', state: 'waiting' } : whenToGo(train.time, walk, what, arriving);
 
   // Track and boarding status matter for commuter rail, where they change from train to train.
   const details = [
@@ -123,10 +128,10 @@ export function renderBoard(root, { settings, network, board, error, turn = curr
 
     return h('section', { class: 'station' },
       h('h2', {}, `${station.name} `,
-        station.walkMinutes && h('span', { class: 'walk' }, `${station.walkMinutes} min walk`)),
+        !station.arriving && station.walkMinutes && h('span', { class: 'walk' }, `${station.walkMinutes} min walk`)),
       outages.map(({ text }) => h('p', { class: 'outage' }, text)),
       rows.length
-        ? h('ul', { class: 'rows' }, rows.map((row) => renderRow(row, station.walkMinutes, lineById)))
+        ? h('ul', { class: 'rows' }, rows.map((row) => renderRow(row, station, lineById)))
         : h('p', { class: 'empty' }, emptyMessage(board, error, station.bus ? 'buses' : 'trains')));
   }));
 

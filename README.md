@@ -17,6 +17,7 @@ Enter your address once. It finds the stations you can walk to and turns live MB
 
 - **Leave in X min** for the subway, commuter rail and buses, based on your own walking time
 - **Home and Work**, each with its own stations, and one-tap trips between them
+- **Near me** shows the closest stations wherever you are, and how long you'd wait when changing trains
 - **Where to?** suggests door-to-door trips by subway, bus, commuter rail or ferry
 - **Weather for walkers**: the feels-like temperature, plus tips like "Umbrella: rain around 6 PM"
 - **How full it is** right now, for buses, the Orange Line and newer Red Line trains
@@ -86,6 +87,7 @@ public/js/
   board.js         The departures board
   setup.js         Setup and Settings
   trip.js          Trip suggestions
+  visit.js         Near me and connections
   store.js         What gets saved in the browser
 test/              Automated tests
 ```

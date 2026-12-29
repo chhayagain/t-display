@@ -10,6 +10,8 @@ globalThis.localStorage = {
 const { approximate, load, save, scheduledPlace } = await import('../public/js/store.js');
 const { crowdingText, emptyMessage, freshness, groupRows, whenToGo } = await import('../public/js/board.js');
 const { rideBeatsWalk } = await import('../public/js/trip.js');
+Object.defineProperty(globalThis, 'sessionStorage', { value: { getItem: () => null, setItem() {}, removeItem() {} }, configurable: true });
+const { changeArrival, matchStations, minutesAway, visitStation } = await import('../public/js/visit.js');
 
 const KEY = 't-display';
 const put = (data) => { stored[KEY] = JSON.stringify(data); };
@@ -98,6 +100,37 @@ test('freshness is honest about old data and lost connections', () => {
   assert.deepEqual(freshness(17_000, false), { text: 'Updated 15 sec ago', stale: false });
   assert.deepEqual(freshness(130_000, false), { text: 'Updated 2 min ago', stale: true });
   assert.deepEqual(freshness(30_000, true), { text: 'Reconnecting. Updated 30 sec ago', stale: true });
+});
+
+test('a connection shows how long you would wait', () => {
+  const at = (minutes) => new Date(Date.now() + minutes * 60_000 + 5000).toISOString();
+  const text = (minutes, away) => { const { label, big } = whenToGo(at(minutes), away, 'Train', true); return `${label} ${big}`.trim(); };
+  assert.equal(text(11, 8), 'Wait 3 min');
+  assert.equal(text(8, 8), 'Just in time');
+  assert.equal(text(6, 8), 'Too late');
+  assert.equal(text(5, 0), 'Train in 5 min', 'already on the platform');
+});
+
+test('your arrival counts down as you travel, and stays between now and an hour', () => {
+  const now = Date.now();
+  let visit = changeArrival({ ...visitStation({ id: 'a', name: 'A', lat: 1, lon: 2 }), arriveAt: now }, 8, now);
+  assert.equal(minutesAway(visit, now), 8);
+  assert.equal(minutesAway(visit, now + 5 * 60_000), 3);
+  assert.equal(minutesAway(visit, now + 20 * 60_000), 0);
+  visit = changeArrival(visit, 1, now + 5 * 60_000);
+  assert.equal(minutesAway(visit, now + 5 * 60_000), 4);
+  assert.equal(minutesAway(changeArrival(visit, -99, now), now), 0);
+  assert.equal(minutesAway(changeArrival(visit, 99, now), now), 60);
+});
+
+test('stations can be found by any word in their name', () => {
+  const stations = ['Kendall/MIT', 'Downtown Crossing', 'JFK/UMass', 'South Station', 'North Station'].map((name) => ({ name }));
+  const names = (text) => matchStations(stations, text).map((s) => s.name);
+  assert.deepEqual(names('mit'), ['Kendall/MIT']);
+  assert.deepEqual(names('Down'), ['Downtown Crossing']);
+  assert.deepEqual(names('station'), ['North Station', 'South Station']);
+  assert.deepEqual(names('x'), []);
+  assert.deepEqual(names('(('), []);
 });
 
 test('crowding shows only for trains arriving soon', () => {

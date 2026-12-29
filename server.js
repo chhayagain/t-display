@@ -54,7 +54,7 @@ const API = {
   'POST /api/buses': (body) => findNearbyBuses(readPoint(body)),
   'POST /api/bikes': (body) => findNearbyBikes(readPoint(body)),
   'POST /api/weather': (body) => getWeather(readPoint(body)),
-  'POST /api/trip': (body) => planTrip(readPoint(body.from), readPoint(body.to)),
+  'POST /api/trip': (body) => planTrip(readPoint(body.from), readPoint(body.to), body.inMinutes),
 };
 
 // Hosts put the visitor's real address last in this header. Earlier entries can be faked.

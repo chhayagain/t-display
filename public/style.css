@@ -232,6 +232,19 @@ html { scroll-padding-bottom: 110px; }
 .bikes { display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--soft); font-size: .9375rem; }
 .bikes strong { color: var(--ink); }
 
+/* ---- Near me ---- */
+
+.visit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--panel); }
+.arrival { display: flex; align-items: center; gap: 8px; }
+.visit .stepper button { width: 40px; height: 40px; }
+.visit .stepper-value { min-width: 4.5rem; }
+.visit .quiet { padding: 0 10px; }
+.picker { max-width: 620px; }
+.picker h2 { font-size: 1.5rem; }
+.picker .search { margin-top: 18px; }
+.picker .search label { display: block; margin-bottom: 6px; }
+.picker-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
 /* ---- Trips ---- */
 
 .trip-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-bottom: 12px; }
@@ -293,6 +306,8 @@ html { scroll-padding-bottom: 110px; }
   .logo, .weather-icon { width: 2.75rem; height: 2.75rem; }
   .trip-search { flex-basis: 200px; }
   .bikes { font-size: .8125rem; }
+  /* A small wall panel never moves, and has no room to spare. */
+  .near { display: none; }
   /* Keeps the clock, Home | Work and the weather on one line. */
   .top { gap: 8px 12px; }
   .brand, .weather { gap: 10px; }

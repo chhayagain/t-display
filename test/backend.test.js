@@ -191,6 +191,18 @@ test('trips keep T rides only, sorted by arrival, and only the planner gets cont
   assert.equal(calls.length, 1, 'the same trip again should come from the cache');
 });
 
+test('a trip from a connection starts when you get there', async () => {
+  const calls = fakeFetch({ transitous: { itineraries: [], direct: [] } });
+  const [from, to] = [{ lat: 42.31, lon: -71.11 }, { lat: 42.41, lon: -71.21 }];
+  await planTrip(from, to);
+  await planTrip(from, to, 12);
+  await planTrip(from, to, 'soon');
+  assert.equal(calls.length, 2, 'nonsense counts as leaving now, which is already cached');
+  assert.equal(new URL(calls[0].url).searchParams.get('time'), null);
+  const wait = (new Date(new URL(calls[1].url).searchParams.get('time')) - Date.now()) / 60_000;
+  assert.ok(wait > 11.9 && wait <= 12);
+});
+
 // ---- Weather ----
 
 test('walkers get one tip, and only when it matters', () => {

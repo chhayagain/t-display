@@ -38,7 +38,8 @@ export const badge = (label, color, text) =>
   h('span', { class: 'badge', style: { background: color, color: text } }, label);
 
 // A text box that suggests places as you type. Used for both home and destination.
-export function placeSearch({ id, label, placeholder, onPick }) {
+// suggestFirst can offer its own matches straight away, above what the search finds.
+export function placeSearch({ id, label, placeholder, onPick, suggestFirst = () => [] }) {
   const list = h('ul', { class: 'suggestions', hidden: true });
   const status = h('p', { class: 'search-status', role: 'status' });
   const input = h('input', {
@@ -63,23 +64,29 @@ export function placeSearch({ id, label, placeholder, onPick }) {
     onPick(place);
   }
 
+  function show(found) {
+    places = found;
+    list.replaceChildren(...found.map((place) =>
+      h('li', {}, h('button', { type: 'button', onclick: () => pick(place) },
+        h('strong', {}, place.name), h('span', {}, place.detail)))));
+    list.hidden = found.length === 0;
+  }
+
   async function search() {
     const text = input.value.trim();
     clear();
+    const first = suggestFirst(text);
+    show(first);
     if (text.length < 3) return;
     const mine = latest;
-    status.textContent = 'Searching…';
+    if (!first.length) status.textContent = 'Searching…';
     try {
-      const found = await api('/api/search', { text });
+      const found = [...first, ...await api('/api/search', { text })];
       if (mine !== latest) return;
-      places = found;
+      show(found);
       status.textContent = found.length ? '' : 'No match. Try adding the city, like "Somerville".';
-      list.replaceChildren(...found.map((place) =>
-        h('li', {}, h('button', { type: 'button', onclick: () => pick(place) },
-          h('strong', {}, place.name), h('span', {}, place.detail)))));
-      list.hidden = found.length === 0;
     } catch (error) {
-      if (mine === latest) status.textContent = `${error.message}. Try again in a moment.`;
+      if (mine === latest && !first.length) status.textContent = `${error.message}. Try again in a moment.`;
     }
   }
 

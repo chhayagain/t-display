@@ -1,30 +1,13 @@
 // The setup page: for Home and Work, enter an address or pick a line, then choose stations.
 
+import { canLocate, locationProblem, whereAmI } from './locate.js';
 import { api, badge, h, placeSearch } from './ui.js';
-import { PLACE_NAMES, approximate, forget, load, roundLocation, save, scheduledPlace } from './store.js';
+import { PLACE_NAMES, approximate, forget, load, save, scheduledPlace } from './store.js';
 
 const MAX_STATIONS = 4;
 const LONGEST_WALK = 60;
 const FIRST_WALK = 5; // Where + starts when a station has no walking time yet.
 const FINDING = 'Finding stations you can walk to…';
-const ROUGH_METERS = 300; // Past this, the detected address could be blocks away.
-
-// Browsers only share location with secure pages: https, or localhost on this computer.
-const canLocate = window.isSecureContext && 'geolocation' in navigator;
-
-function getPosition() {
-  return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(resolve, reject, {
-      enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000,
-    });
-  });
-}
-
-const LOCATION_ERRORS = {
-  1: 'Location is blocked for this page. Allow it in your browser, or type your address.',
-  2: 'Your device couldn’t find its location. Type your address instead.',
-  3: 'Finding your location took too long. Try again, or type your address.',
-};
 
 const EXTRAS = {
   bikes: ['Bluebikes nearby', 'How many bikes are at the two closest docks. Needs an address.'],
@@ -170,19 +153,15 @@ export async function showSetup(root, network, startWith, onDone) {
     locateButton.disabled = true;
     locateStatus.textContent = 'Finding your location…';
     try {
-      const { coords } = await getPosition();
-      // Round before sending, so your exact position never leaves this device.
-      const address = await api('/api/locate', {
-        lat: roundLocation(coords.latitude), lon: roundLocation(coords.longitude),
-      });
+      const { address, isRough } = await whereAmI();
       if (mine !== locateRequest) return;
-      locateStatus.textContent = coords.accuracy > ROUGH_METERS
+      locateStatus.textContent = isRough
         ? 'This is a rough location. If the street below is off, type your address above.'
         : 'If the street below is too far off, type your address above.';
-      await findNearby(target, approximate(address), true);
+      await findNearby(target, address, true);
     } catch (error) {
       if (mine === locateRequest) {
-        locateStatus.textContent = LOCATION_ERRORS[error.code] ?? `${error.message}. Type your address instead.`;
+        locateStatus.textContent = locationProblem(error);
       }
     } finally {
       if (mine === locateRequest) locateButton.disabled = false;

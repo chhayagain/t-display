@@ -5,6 +5,7 @@ import { showSetup } from './setup.js';
 import { PLACE_NAMES, load, save, scheduledPlace } from './store.js';
 import { renderTrip } from './trip.js';
 import { api, h, placeSearch } from './ui.js';
+import { arrivalText, changeArrival, loadVisit, minutesAway, renderPicker, renderVisitBar, saveVisit } from './visit.js';
 
 const TRAINS_EVERY = 15_000; // Keep this longer than the predictions cache in lib/mbta.js.
 const BIKES_EVERY = 60_000;
@@ -23,8 +24,17 @@ let updatedAt = null;
 let pausedTurn = null; // The page a rotating screen is held on, or null while it rotates.
 let trip = null; // { destination, result, error } while trip suggestions are open.
 
-// The setup for the place on screen: { address, stations, hiddenLines }.
-const here = () => settings.places[settings.active];
+let visit = loadVisit(); // Near me, while it's on screen. See visit.js.
+let picking = false; //    True while Near me is asking where you are.
+
+// What's on screen: { address, stations, hiddenLines }.
+const here = () => visit ?? settings.places[settings.active];
+const hereName = () => visit?.name ?? PLACE_NAMES[settings.active];
+const isConnection = () => visit?.arriveAt !== undefined;
+// On the way to a connection, what counts is when you get there rather than how far you walk.
+const boardSetup = () => (isConnection()
+  ? { ...visit, stations: visit.stations.map((s) => ({ ...s, walkMinutes: minutesAway(visit), arriving: true })) }
+  : here());
 const onScreen = () => !$('screen').hidden && !document.hidden;
 
 // ---- Drawing ----
@@ -37,7 +47,10 @@ function drawClock() {
 }
 
 function drawContent() {
+  if (picking) return; // It has a text box, so leave it alone.
   drawStatus(); // First, because alerts change how much room the trains have.
+  $('visit').hidden = !visit || Boolean(trip);
+  if (isConnection() && $('arrival').textContent !== arrivalText(visit)) $('arrival').textContent = arrivalText(visit);
   if (trip) {
     // Skip redrawing while a button in the panel has keyboard focus, so focus isn't lost.
     if ($('content').contains(document.activeElement) && trip.drawn === trip.result) return;
@@ -45,7 +58,7 @@ function drawContent() {
     $('pause').hidden = true;
     $('next').hidden = true;
     renderTrip($('content'), {
-      from: PLACE_NAMES[settings.active],
+      from: hereName(),
       favorites: settings.favorites,
       trip,
       onClose: closeTrip,
@@ -53,7 +66,7 @@ function drawContent() {
     });
   } else {
     const rotating = renderBoard($('content'), {
-      settings: here(), network, board, error: boardError, turn: pausedTurn ?? currentTurn(),
+      settings: boardSetup(), network, board, error: boardError, turn: pausedTurn ?? currentTurn(),
     });
     $('pause').hidden = !rotating;
     $('next').hidden = !rotating || pausedTurn === null;
@@ -112,19 +125,22 @@ function drawBikes(docks) {
   }));
 }
 
-// Home | Work. A place that isn't set up yet opens its setup page.
+// Home | Work | Near me. A place that isn't set up yet opens its setup page.
 function drawPlaces() {
-  $('places').replaceChildren(...Object.entries(PLACE_NAMES).map(([id, name]) => h('button', {
-    type: 'button',
-    'aria-pressed': String(id === settings.active),
-    onclick: () => (settings.places[id] ? switchPlace(id) : openSettings(id)),
-  }, settings.places[id] ? name : `Add ${name}`)));
+  const near = Boolean(visit) || picking;
+  $('places').replaceChildren(
+    ...Object.entries(PLACE_NAMES).map(([id, name]) => h('button', {
+      type: 'button',
+      'aria-pressed': String(!near && id === settings.active),
+      onclick: () => (settings.places[id] ? switchPlace(id) : openSettings(id)),
+    }, settings.places[id] ? name : `Add ${name}`)),
+    h('button', { type: 'button', class: 'near', 'aria-pressed': String(near), onclick: openPicker }, 'Near me'));
 }
 
 // One-tap trips: first to your other place, then to your favorites.
 function drawShortcuts() {
   const otherPlaces = Object.entries(PLACE_NAMES)
-    .filter(([id]) => id !== settings.active && settings.places[id]?.address)
+    .filter(([id]) => (visit || id !== settings.active) && settings.places[id]?.address)
     .map(([id, name]) => ({ ...settings.places[id].address, name, isPlace: true }));
   $('favorites').replaceChildren(...[...otherPlaces, ...settings.favorites].map((place) =>
     h('button', { type: 'button', class: 'favorite', onclick: () => openTrip(place) },
@@ -179,7 +195,9 @@ async function refreshTrip() {
   const mine = trip;
   const point = ({ lat, lon }) => ({ lat, lon });
   try {
-    mine.result = await api('/api/trip', { from: point(here().address), to: point(mine.destination) });
+    mine.result = await api('/api/trip', {
+      from: point(here().address), to: point(mine.destination), inMinutes: isConnection() ? minutesAway(visit) : 0,
+    });
     mine.error = null;
   } catch (error) {
     mine.error = error.message;
@@ -192,10 +210,12 @@ async function refreshTrip() {
 
 function openTrip(destination) {
   if (!here().address) {
-    alert(`Add your ${PLACE_NAMES[settings.active]} address first, so trips have a starting point.`);
+    alert(`Add your ${hereName()} address first, so trips have a starting point.`);
     return openSettings();
   }
+  picking = false;
   trip = { destination, result: null, error: null, openedAt: Date.now() };
+  drawPlaces();
   drawContent();
   refreshTrip();
 }
@@ -216,15 +236,43 @@ function toggleFavorite() {
 }
 
 function switchPlace(id) {
-  if (id === settings.active) return;
+  if (id === settings.active && !visit && !picking) return;
   save({ active: id });
+  setVisit(null);
   openScreen();
+}
+
+function setVisit(next) {
+  visit = next;
+  picking = false;
+  saveVisit(visit);
+}
+
+function openPicker() {
+  picking = true;
+  trip = null;
+  drawPlaces();
+  for (const id of ['visit', 'pause', 'next']) $(id).hidden = true;
+  renderPicker($('content'), {
+    network,
+    onPick: (next) => { setVisit(next); openScreen(); },
+    onCancel: () => { picking = false; drawPlaces(); drawContent(); },
+  });
+  $('here').focus();
+}
+
+function drawVisitBar() {
+  if (!visit) return $('visit').replaceChildren();
+  renderVisitBar($('visit'), visit, {
+    onArrival: (change) => { setVisit(changeArrival(visit, change)); drawContent(); },
+    onChange: openPicker,
+  });
 }
 
 // Switches between Home and Work by time of day, if you turned that on. Returns true if it did.
 function followSchedule() {
   const { extras, places, active, autoKey } = settings;
-  if (!extras.autoSwitch || !places.home || !places.work || trip) return false;
+  if (!extras.autoSwitch || !places.home || !places.work || trip || visit || picking) return false;
   const { id, key } = scheduledPlace();
   if (key === autoKey) return false;
   settings = save({ active: id, autoKey: key });
@@ -232,6 +280,7 @@ function followSchedule() {
 }
 
 function openSettings(placeId = settings.active) {
+  setVisit(null);
   $('screen').hidden = true;
   $('setup').hidden = false;
   scrollTo(0, 0);
@@ -245,6 +294,8 @@ function openScreen() {
   updatedAt = null;
   trip = null;
   pausedTurn = null;
+  picking = false;
+  drawVisitBar();
   drawBikes([]);
   $('weather').replaceChildren(); // Never leave the other place's weather up.
   $('setup').hidden = true;
